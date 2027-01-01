@@ -21,8 +21,22 @@ Jeu de plateau à deux : reliez vos deux bords avant votre adversaire.
 - **Jouer** contre l'ordi (4 niveaux), à deux sur le même appareil, ou en ligne avec un code.
 - **Résoudre des problèmes** : 40 étapes réparties dans 5 mondes.
 - **Revoir une partie** coup par coup, avec une note pour chaque coup.
-- **Personnaliser** : 6 skins, fonds d'écran, photo de profil, sons.
+- **Débloquer des récompenses** : 10 skins de plateau et 4 décorations de profil.
+- **Personnaliser** : 6 skins offerts, fonds d'écran, photo de profil, sons.
 - **Adapter la qualité graphique** à l'appareil, par exemple un Chromebook.
+
+## Récompenses
+
+| Condition | Skin de plateau | Décoration de profil |
+|---|---|---|
+| 25 parties gagnées | Bronze | Bronze |
+| 50 parties gagnées | Argent | Argent |
+| 100 parties gagnées | Or | Or |
+| 1000 parties gagnées | Diamant | |
+| 2000 Elo contre l'ordi, en ligne ou aux problèmes | Arc-en-ciel | Arc-en-ciel |
+| Monde de problèmes terminé | Prairie, Forêt, Désert, Glacier ou Volcan | |
+
+Seules les parties contre l'ordi et en ligne comptent comme victoires. Le meilleur Elo atteint est retenu : une récompense gagnée le reste si l'Elo redescend.
 
 ## Navigation
 
@@ -140,7 +154,7 @@ Tout reste dans le navigateur (`localStorage`) :
 
 | Clé | Contenu |
 |---|---|
-| `gymkhana-comptes` | comptes : Elo, progression, série, photo, skin |
+| `gymkhana-comptes` | comptes : Elo, record, victoires, progression, série, photo, skin, décoration |
 | `gymkhana-nom` | compte ouvert |
 | `gymkhana-fond` | fond d'écran |
 | `gymkhana-choix` | derniers réglages de partie |

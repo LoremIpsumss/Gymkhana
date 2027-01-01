@@ -382,6 +382,10 @@ dialog .pile{display:grid;gap:8px;margin-top:14px}
 <p><b>Pièces :</b> chacun en a 20. Si toutes sont posées sans vainqueur, la partie est nulle.</p>
 <div class="pile"><button class="fort" data-fermer>J’ai compris</button></div></dialog>
 
+<dialog id="motAdmin" aria-labelledby="titreMot"><h2 id="titreMot">Mot de passe</h2><p>Ce compte est protégé.</p>
+<input id="mot" type="password" aria-label="Mot de passe" autocomplete="current-password" style="width:100%"><p id="motEtat" role="status"></p>
+<div class="pile"><button class="fort" id="motOk">Se connecter</button><button data-fermer>Annuler</button></div></dialog>
+
 <dialog id="fin" aria-labelledby="banniere"><h2 id="banniere"></h2><p id="finCause"></p><p id="finElo"></p><p id="finGain"></p>
 <div class="pile"><button class="fort" data-rejouer><svg class="ico"><use href="#i-rejouer"/></svg>Rejouer</button><button data-revoir><svg class="ico"><use href="#i-loupe"/></svg>Revoir la partie</button><button data-accueil><svg class="ico"><use href="#i-maison"/></svg>Accueil</button><button data-fermer>Voir le plateau</button></div>
 <div id="fete" aria-hidden="true"></div></dialog>
@@ -964,10 +968,19 @@ let comptes={},nom='Invité',profil,joueurs={},refJoueurs=null;
 const nombre=(v,d)=>Number.isFinite(v)?Math.max(0,Math.min(4000,Math.round(v))):d;
 const entier=v=>Number.isFinite(v)?Math.max(0,Math.min(1e6,Math.floor(v))):0;
 /* victoires : parties gagnées contre l'ordi ou en ligne ; record : meilleur Elo atteint, toutes disciplines confondues */
-/* compte de test : tout est ouvert, sans changer la progression ; le droit vient du pseudo, jamais des données enregistrées */
-const ADMIN='Lorem_Ipsum_admin';
+/* compte de test : tout est ouvert, sans changer la progression. Il demande un mot de passe, absent de ce fichier :
+   seule l'empreinte de la clé qui en est tirée y figure. L'appareil garde cette clé jusqu'à la déconnexion. */
+const ADMIN='Lorem_Ipsum_admin',SEL='291aac3586c91113552448fbc05b9ac7',EMPREINTE='600246cfae31b2a788a3699cb9caca0c58f7a9386bddf07a47c3b6ef83ec5658';
+let adminOuvert=!!lire('gymkhana-admin','');
+const enHexa=b=>[...new Uint8Array(b)].map(o=>o.toString(16).padStart(2,'0')).join(''),deHexa=h=>new Uint8Array((h.match(/../g)||[]).map(o=>parseInt(o,16)));
+const cleValable=async cle=>enHexa(await crypto.subtle.digest('SHA-256',deHexa(cle)))===EMPREINTE;
+async function cleDe(mot){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(mot),'PBKDF2',false,['deriveBits']);
+  return enHexa(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:deHexa(SEL),iterations:200000},base,256));
+}
+function fermerAdmin(){adminOuvert=false;try{localStorage.removeItem('gymkhana-admin')}catch(e){}}
 const neuf=(o={},n=nom)=>{
-  const p={admin:n===ADMIN,bots:nombre(o.bots,1000),ligne:nombre(o.ligne,1000),pb:nombre(o.pb,1000),etape:nombre(o.etape,0),reussis:nombre(o.reussis,0),serie:nombre(o.serie,0),victoires:entier(o.victoires),record:nombre(o.record,0),photo:photoOk(o.photo),cadre:cadreOk(o.cadre)};
+  const p={admin:n===ADMIN&&adminOuvert,bots:nombre(o.bots,1000),ligne:nombre(o.ligne,1000),pb:nombre(o.pb,1000),etape:nombre(o.etape,0),reussis:nombre(o.reussis,0),serie:nombre(o.serie,0),victoires:entier(o.victoires),record:nombre(o.record,0),photo:photoOk(o.photo),cadre:cadreOk(o.cadre)};
   majRecord(p);
   p.skin=debloque(skinOk(o.skin),p)?skinOk(o.skin):'classique';
   p.deco=DECOS.includes(o.deco)&&debloque(o.deco,p)?o.deco:'';
@@ -1013,7 +1026,7 @@ function lister(){
   for(const n of Object.keys(comptes)){
     if(n==='Invité'||n===nom)continue;
     const b=document.createElement('button');b.textContent='Reprendre '+n;
-    b.onclick=()=>{ouvrir(n);dire('Connecté : '+n+'.')};
+    b.onclick=()=>{if(n===ADMIN){demanderMot();return}ouvrir(n);dire('Connecté : '+n+'.')};
     l.appendChild(b);
   }
 }
@@ -1052,10 +1065,15 @@ function garder(){
   fiche();
 }
 function ouvrir(n,donnees){
+  /* sans mot de passe, le compte de test ne s'ouvre pas ; le quitter le referme */
+  if(n===ADMIN&&!adminOuvert){n='Invité';donnees=undefined}
+  if(n!==ADMIN&&adminOuvert)fermerAdmin();
   pionVu=null;nom=n;profil=neuf(donnees||(Object.hasOwn(comptes,n)?comptes[n]:{}));elo=profil.pb;garder();habiller(document.documentElement,skin());
   if(charge)maj();
 }
 ouvrir(nom);appliquerQualite();
+/* une clé inventée dans le stockage est refusée */
+if(adminOuvert)cleValable(lire('gymkhana-admin','')).catch(()=>false).then(ok=>{if(!ok){fermerAdmin();if(nom===ADMIN)ouvrir('Invité')}});
 /* Elo mis à jour à la fin d'une partie contre un bot ou en ligne */
 function compter(){
   if(mode==='local'||coups.length<2)return;
@@ -1699,16 +1717,34 @@ $('qualites').onclick=e=>{
   appliquerQualite();fondPose=null;maj();mesurer();
 };
 $('pbRetour').onclick=()=>{aller('accueil');if(enCours())aller('partie')};
-$('connecter').onclick=()=>{const n=$('pseudo').value.trim().slice(0,20);if(n&&n!=='__proto__'){const transfert=reprise(n);if(transfert)delete comptes['Invité'];ouvrir(n,transfert);$('pseudo').value='';dire('Connecté : '+n+'.')}else if(!n)dire('Écrivez d’abord votre pseudo.')};
+$('connecter').onclick=()=>{const n=$('pseudo').value.trim().slice(0,20);if(n===ADMIN){if(adminOuvert)dire('Connecté : '+n+'.');else demanderMot();return}if(n&&n!=='__proto__'){const transfert=reprise(n);if(transfert)delete comptes['Invité'];ouvrir(n,transfert);$('pseudo').value='';dire('Connecté : '+n+'.')}else if(!n)dire('Écrivez d’abord votre pseudo.')};
 /* un nouveau pseudo pris depuis le compte Invité en garde les résultats */
 const reprise=n=>!Object.hasOwn(comptes,n)&&nom==='Invité'?profil:undefined;
 const dire=t=>{$('etatCompte').textContent=t};
+const REFUS='Ce compte demande un mot de passe : passez d’abord par « Se connecter ».';
+function demanderMot(){$('mot').value='';$('motEtat').textContent='';$('motAdmin').showModal()}
+$('motAdmin').onclose=()=>{$('mot').value=''};
+$('motOk').onclick=async()=>{
+  const mot=$('mot').value.trim();if(!mot||$('motOk').disabled)return;
+  $('motOk').disabled=true;$('motEtat').textContent='Vérification…';
+  let texte='Mot de passe incorrect.';
+  try{
+    const cle=await cleDe(mot);
+    if(await cleValable(cle)){
+      texte='';
+      if($('motAdmin').open){adminOuvert=true;ecrire('gymkhana-admin',cle);$('motAdmin').close();$('pseudo').value='';ouvrir(ADMIN);dire('Connecté : '+ADMIN+'.')}
+    }
+  }catch(e){texte='Vérification impossible : ouvrez le jeu depuis son adresse en ligne.'}
+  $('motOk').disabled=false;$('motEtat').textContent=texte;
+};
+$('mot').onkeydown=e=>{if(e.key==='Enter')$('motOk').click()};
 $('deconnecter').onclick=()=>{
   $('pseudo').value=$('sauve').value='';$('cadrage').hidden=true;
   ouvrir('Invité');dire('Vous êtes déconnecté.');
 };
 $('exporter').onclick=async()=>{
   const voulu=$('pseudo').value.trim().slice(0,20);
+  if(voulu===ADMIN&&!adminOuvert){dire(REFUS);return}
   if(voulu&&voulu!==nom&&voulu!=='__proto__')ouvrir(voulu,reprise(voulu));
   if(nom==='Invité'){dire('Écrivez d’abord votre pseudo dans la case « Pseudo », puis touchez de nouveau « Créer mon code ».');return}
   const code=btoa(encodeURIComponent(JSON.stringify({nom,...profil,photo:''})));
@@ -1724,6 +1760,7 @@ $('importer').onclick=()=>{
   if(!d||typeof d.nom!=='string'||!d.nom||d.nom==='__proto__'){dire('Ce n’est pas un code Gymkhana.');return}
   const voulu=$('pseudo').value.trim().slice(0,20);
   const n=d.nom==='Invité'&&voulu&&voulu!=='__proto__'?voulu:d.nom.slice(0,20),ancien=Object.hasOwn(comptes,n)?comptes[n]:{};
+  if(n===ADMIN&&!adminOuvert){dire(REFUS);return}
   ouvrir(n,{...d,photo:ancien.photo,cadre:ancien.cadre});
   dire('Compte « '+n+' » restauré : bots '+profil.bots+', en ligne '+profil.ligne+', problèmes '+profil.pb+'.');
 };

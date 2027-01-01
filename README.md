@@ -159,6 +159,7 @@ Tout reste dans le navigateur (`localStorage`) :
 |---|---|
 | `gymkhana-comptes` | comptes : Elo, record, victoires, progression, série, photo, skin, décoration |
 | `gymkhana-nom` | compte ouvert |
+| `gymkhana-admin` | clé du compte de test, effacée à la déconnexion |
 | `gymkhana-fond` | fond d'écran |
 | `gymkhana-choix` | derniers réglages de partie |
 | `gymkhana-son` | sons activés ou non |

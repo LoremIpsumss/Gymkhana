@@ -109,6 +109,8 @@ sequenceDiagram
 | Difficile | 1400 | étudie aussi la réponse adverse à ses 8 meilleurs coups |
 | Impossible | 2500 | cherche les coups qui assurent la victoire |
 
+À tous les niveaux, l'ordi tire au sort entre des coups de valeur proche : refaire les mêmes coups ne donne pas la même partie.
+
 L'évaluation voit le plateau comme un circuit électrique : plus le courant passe entre deux bords, mieux le joueur est placé.
 
 ### Un problème

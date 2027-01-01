@@ -1197,7 +1197,6 @@ function jouerEtape(e){
   etape=e;monde=MONDES[Math.floor(e/8)];
   probleme={fini:true,coups:null};svg.textContent='';maj();scrollTo(0,0);nouveauProbleme();
 }
-const BUTS={gain:'gagnez en un coup',parade:'bloquez la menace adverse',force:'trouvez le coup qui assure la victoire'};
 function repondre(x,y){
   const p=probleme;
   if(!p||p.fini||!p.coups)return;
@@ -1239,7 +1238,9 @@ function afficherProbleme(){
   const reel=coups,p=probleme,adv=p.camp==='R'?'B':'R';
   coups=p.fini?[...p.coups,p.choix]:p.coups;gagnant=null;chemin=[];dessine();
   let raison='';
-  if(p.fini){
+  /* la solution et son explication ne sont montrées qu'une fois le bon coup trouvé */
+  if(p.fini&&!p.juste)raison='Ce n’est pas le bon coup. Réessayez ou passez au problème suivant.';
+  else if(p.fini){
     const c=p.bons[0];
     /* gain : la liaison gagnante ; parade : celle que l'adversaire aurait faite ; force : une liaison possible */
     if(p.type==='gain'){coups=[...p.coups,c];tracer(cherche(p.camp),'var(--or)');raison='Ce coup relie vos deux bords.'}
@@ -1248,7 +1249,7 @@ function afficherProbleme(){
     cercle(c);
   }else if(p.indice)el('circle',{...p.indice,r:105,fill:'var(--or)','fill-opacity':.16,stroke:'var(--or)','stroke-width':4,'stroke-dasharray':'10 8','pointer-events':'none'});
   coups=reel;
-  $('etat').textContent=p.fini?(p.juste?'Bravo !':'Raté.'):'Aux '+NOMS[p.camp]+' : '+BUTS[p.type];
+  $('etat').textContent=p.fini?(p.juste?'Bravo !':'Raté.'):'Aux '+NOMS[p.camp]+' de jouer : trouvez le meilleur coup';
   $('avis').textContent=p.fini?(p.nouveau?p.nouveau+' ':'')+raison:p.essai?'Nouvel essai, sans effet sur l’Elo.':p.indice?'Avec un indice, pas de gain d’Elo.':'';
   $('pbSuivant').textContent=p.avance?'Avancer sur la carte':p.passe?'Étape suivante':'Problème suivant';
   $('cr').textContent=$('cb').textContent='';

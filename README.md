@@ -127,6 +127,7 @@ stateDiagram-v2
 ```
 
 - Il y a trois objectifs : gagner en un coup, bloquer une menace, ou trouver le seul coup qui assure la victoire.
+- Le jeu n'annonce pas l'objectif. La solution et son explication n'apparaissent qu'une fois le bon coup trouvé.
 - Avec un indice, une réussite compte pour l'étape mais ne rapporte pas d'Elo.
 - Un réessai ne change ni l'Elo ni la progression.
 

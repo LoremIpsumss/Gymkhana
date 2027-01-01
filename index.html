@@ -540,6 +540,13 @@ function* conseiller(avant,c){
   const m=notes.sort((a,b)=>b.v-a.v)[0].d;
   return m.x!==c.x||m.y!==c.y?m:null;
 }
+/* écart de note accepté par niveau, au début (8 premiers coups) puis ensuite ; plus large, l'ordi varie davantage mais Difficile s'affaiblit */
+const MARGES={3:[.15,.03],4:[.3,.1]};
+/* tire au sort parmi les coups presque aussi bons que le meilleur, pour que refaire les mêmes coups ne donne pas la même partie */
+function varier(notees,marge){
+  const top=Math.max(...notees.map(m=>m.v)),proches=notees.filter(m=>m.v>=top-marge);
+  return proches[Math.floor(Math.random()*proches.length)].c;
+}
 /* coup de l'ordinateur */
 function* choisirCoup(partie,niveau){
   coups=partie;
@@ -551,16 +558,16 @@ function* choisirCoup(partie,niveau){
   }
   notes.sort((a,b)=>b.note-a.note);
   let mieux=notes[0]&&notes[0].c;
-  /* impossible : toujours le coup le mieux noté par l'évaluation */
+  /* impossible : un des coups qui assurent la victoire, parmi les mieux notés */
   if(niveau===4&&notes.length){
     const toutes=libres(),gain=toutes.find(c=>{coups=[...partie,c];const g=cherche(j);coups=partie;return g}),sures=gain?[gain]:[];
     if(!gain)for(const c of toutes){if(force(partie,c))sures.push(c);yield}
     const notees=[];
     for(const c of sures.length?sures:toutes){notees.push({c,v:valeur(partie,c)});yield}
-    mieux=notees.sort((a,b)=>b.v-a.v)[0].c;
+    mieux=varier(notees,MARGES[niveau][n<8?0:1]);
   }
   if(niveau===3&&mieux&&notes[0].note!==Infinity){
-    let top=-Infinity;
+    const notees=[];
     for(const{c}of notes.slice(0,8)){
       coups=[...partie,c];
       let pire=ecart(j,o);
@@ -569,9 +576,10 @@ function* choisirCoup(partie,niveau){
         pire=Math.min(pire,cherche(o)?-1e9:ecart(j,o));
         coups=[...partie,c];yield;
       }
-      coups=partie;
-      if(pire>top){top=pire;mieux=c}
+      coups=partie;notees.push({c,v:pire});
     }
+    /* si tous ces coups perdent, on garde le mieux noté */
+    if(notees.some(m=>m.v>-1e9))mieux=varier(notees,MARGES[niveau][n<8?0:1]);
   }
   return mieux||null;
 }

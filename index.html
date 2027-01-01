@@ -91,13 +91,19 @@ details[open]>summary::after{rotate:225deg}
 .avatar .rond{width:100%;height:100%;border:0}
 .avatar .rond:not([hidden])+.ico{display:none}
 .avatar .ico{width:18px;height:18px}
-/* décorations de profil : un anneau et une étoile ; la couleur du camp passe à l'extérieur */
+/* décorations de profil : un anneau et un emblème (une étoile par défaut) ; la couleur du camp passe à l'extérieur */
 [data-deco=bronze]{--metal:conic-gradient(#7a4320,#f0b88a,#a8632f,#ffd9b5,#8a4d24,#e0a06c,#7a4320);--etoile:linear-gradient(135deg,#ffd9b5,#b06a35)}
 [data-deco=argent]{--metal:conic-gradient(#77818c,#fff,#9aa5b1,#f4f8fc,#6d7782,#dfe7ef,#77818c);--etoile:linear-gradient(135deg,#fff,#9aa5b1)}
 [data-deco=or]{--metal:conic-gradient(#a87400,#fff0a8,#d9a01a,#fff7cf,#b07c08,#ffd95a,#a87400);--etoile:linear-gradient(135deg,#fff7cf,#e0a41c)}
 [data-deco=arcenciel]{--metal:conic-gradient(#ff4d5e,#ff9f2e,#ffe45c,#4fd66b,#38b6ff,#8a5cff,#ff5cc8,#ff4d5e);--etoile:linear-gradient(135deg,#ff4d5e,#ffe45c 35%,#4fd66b 55%,#38b6ff 75%,#8a5cff)}
+[data-deco=diamant]{--metal:conic-gradient(#1b6f9c,#e9fdff,#4fb4dc,#fff,#2a86b5,#a5f0ff,#1b6f9c);--etoile:linear-gradient(135deg,#fff,#5cc8ee);--forme:polygon(22% 8%,78% 8%,100% 38%,50% 98%,0 38%)}
+[data-deco=prairie]{--metal:conic-gradient(#2f7a2c,#a6e07a,#ffe36e,#4f9a43,#c9a3ff,#7cc25a,#2f7a2c);--etoile:linear-gradient(135deg,#ffe36e,#c08bff);--forme:polygon(50% 0%,64% 6%,64% 31%,87% 23%,98% 35%,96% 50%,73% 57%,87% 77%,79% 90%,64% 94%,50% 74%,36% 94%,21% 90%,13% 77%,27% 57%,4% 50%,2% 35%,13% 23%,36% 31%,36% 6%)}
+[data-deco=foret]{--metal:conic-gradient(#0f3d2c,#4fa37c,#8a5a34,#1f6a4c,#9fd89a,#6b4329,#0f3d2c);--etoile:linear-gradient(135deg,#a8e6a0,#2f8a5c);--forme:polygon(50% 0,78% 34%,64% 34%,90% 66%,58% 66%,58% 100%,42% 100%,42% 66%,10% 66%,36% 34%,22% 34%)}
+[data-deco=desert]{--metal:conic-gradient(#a5622a,#ffe0a0,#d98a3e,#fff1c9,#b8733d,#ffc27a,#a5622a);--etoile:linear-gradient(135deg,#fff1b8,#f09a3a);--forme:polygon(50% 0%,58% 19%,75% 7%,73% 27%,93% 25%,81% 42%,100% 50%,81% 58%,93% 75%,73% 73%,75% 93%,58% 81%,50% 100%,42% 81%,25% 93%,27% 73%,7% 75%,19% 58%,0% 50%,19% 42%,7% 25%,27% 27%,25% 7%,42% 19%)}
+[data-deco=glacier]{--metal:conic-gradient(#3d7fb0,#fff,#8fcdf0,#e6f8ff,#4f93c4,#c9eeff,#3d7fb0);--etoile:linear-gradient(135deg,#fff,#8fd4ff);--forme:polygon(50% 0%,54% 34%,65% 24%,62% 38%,93% 25%,66% 46%,80% 50%,66% 54%,93% 75%,62% 62%,65% 76%,54% 66%,50% 100%,46% 66%,35% 76%,38% 62%,7% 75%,34% 54%,20% 50%,34% 46%,7% 25%,38% 38%,35% 24%,46% 34%)}
+[data-deco=volcan]{--metal:conic-gradient(#3a0f0c,#ff7a22,#8c1f12,#ffd15c,#5c1a14,#ff4a22,#3a0f0c);--etoile:linear-gradient(135deg,#ffe27a,#ff4a22 75%);--forme:polygon(52% 0,66% 22%,76% 38%,84% 26%,94% 56%,86% 82%,62% 100%,36% 100%,14% 84%,6% 58%,20% 34%,30% 46%)}
 .avatar[data-deco]{position:relative;overflow:visible;border:4px solid transparent;background:linear-gradient(#2b1f1b,#2b1f1b) padding-box,var(--metal) border-box;outline:2px solid var(--camp)}
-.avatar[data-deco]::after{content:'';position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;background:var(--etoile);clip-path:polygon(50% 0,63% 34%,100% 36%,71% 58%,81% 94%,50% 73%,19% 94%,29% 58%,0 36%,37% 34%)}
+.avatar[data-deco]::after{content:'';position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;background:var(--etoile);clip-path:var(--forme,polygon(50% 0,63% 34%,100% 36%,71% 58%,81% 94%,50% 73%,19% 94%,29% 58%,0 36%,37% 34%))}
 .avatar.grandA{--camp:var(--or);width:72px;height:72px}
 .avatar.grandA .ico{color:var(--texte);width:36px;height:36px}
 .avatar.grandA[data-deco]{--camp:#00000066;border-width:7px}
@@ -859,13 +865,14 @@ const SKINS={
   volcan:{nom:'Volcan',but:{etape:40},plateau:'#1c0d10',rouge:'#ff4327',blanc:'#ffeede',piece:'#54353a',or:'#ffb347',plots:{R:'croix',B:'croix'},
     texture:'<g fill="none" stroke-linejoin="round"><path d="M0 30L30 42L48 20L80 34L96 0M48 20L40 0M80 34L90 74L60 96L30 42M90 74L140 66L160 30L200 44M160 30L150 0M60 96L66 140L20 156L0 120M66 140L110 158L140 124L140 66M110 158L104 200M140 124L182 132L200 110M182 132L176 176L200 186M176 176L150 200M20 156L28 200" stroke="#4a1a12" stroke-width="6"/><path d="M0 30L30 42L48 20L80 34L96 0M48 20L40 0M80 34L90 74L60 96L30 42M90 74L140 66L160 30L200 44M160 30L150 0M60 96L66 140L20 156L0 120M66 140L110 158L140 124L140 66M110 158L104 200M140 124L182 132L200 110M182 132L176 176L200 186M176 176L150 200M20 156L28 200" stroke="#b8561a" stroke-width="1.300"/></g>'}
 };
-const DECOS=['bronze','argent','or','arcenciel'];
+/* chaque skin à débloquer a sa décoration, dessinée dans les styles [data-deco] */
+const DECOS=Object.keys(SKINS).filter(id=>SKINS[id].but);
 /* avancement d'un profil vers un skin ou la décoration du même nom */
 const fait=(id,p)=>{const[k,v]=Object.entries(SKINS[id].but||{libre:0})[0],n=k==='libre'?0:k==='elo'?p.record:p[k];return{ok:n>=v,texte:k==='victoires'?Math.min(n,v)+' / '+v+' victoires':k==='elo'?v+' Elo (record : '+n+')':'Monde terminé : '+Math.max(0,Math.min(8,n-v+8))+' / 8'}};
 const debloque=(id,p)=>fait(id,p).ok;
 const debloques=p=>Object.keys(SKINS).filter(id=>debloque(id,p));
 /* phrase annonçant ce qui vient d'être débloqué */
-const nouveautes=avant=>debloques(profil).filter(id=>!avant.includes(id)).map(id=>'Débloqué : skin '+SKINS[id].nom+(DECOS.includes(id)?' et sa décoration de profil':'')+' !').join(' ');
+const nouveautes=avant=>debloques(profil).filter(id=>!avant.includes(id)).map(id=>'Débloqué : skin '+SKINS[id].nom+' et sa décoration de profil'+' !').join(' ');
 const skinOk=v=>typeof v==='string'&&Object.hasOwn(SKINS,v)?v:'classique';
 const skin=()=>SKINS[skinOk(profil?.skin)];
 /* texture convertie en image à la première utilisation, puis gardée */

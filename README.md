@@ -21,7 +21,7 @@ Jeu de plateau à deux : reliez vos deux bords avant votre adversaire.
 - **Jouer** contre l'ordi (4 niveaux), à deux sur le même appareil, ou en ligne avec un code.
 - **Résoudre des problèmes** : 40 étapes réparties dans 5 mondes.
 - **Revoir une partie** coup par coup, avec une note pour chaque coup.
-- **Débloquer des récompenses** : 10 skins de plateau et 4 décorations de profil.
+- **Débloquer des récompenses** : 10 skins de plateau et 10 décorations de profil.
 - **Personnaliser** : 6 skins offerts, fonds d'écran, photo de profil, sons.
 - **Adapter la qualité graphique** à l'appareil, par exemple un Chromebook.
 
@@ -32,9 +32,9 @@ Jeu de plateau à deux : reliez vos deux bords avant votre adversaire.
 | 25 parties gagnées | Bronze | Bronze |
 | 50 parties gagnées | Argent | Argent |
 | 100 parties gagnées | Or | Or |
-| 1000 parties gagnées | Diamant | |
+| 1000 parties gagnées | Diamant | Diamant |
 | 2000 Elo contre l'ordi, en ligne ou aux problèmes | Arc-en-ciel | Arc-en-ciel |
-| Monde de problèmes terminé | Prairie, Forêt, Désert, Glacier ou Volcan | |
+| Monde de problèmes terminé | Prairie, Forêt, Désert, Glacier ou Volcan | celle du même monde |
 
 Seules les parties contre l'ordi et en ligne comptent comme victoires. Le meilleur Elo atteint est retenu : une récompense gagnée le reste si l'Elo redescend.
 

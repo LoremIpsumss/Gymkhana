@@ -354,7 +354,7 @@ dialog .pile{display:grid;gap:8px;margin-top:14px}
 <div id="cadrage" hidden><p>Faites glisser la photo pour la placer.</p><span class="rond grand" id="apercuR"><img id="apercu" alt="Aperçu du recadrage" draggable="false"></span><br><label>Zoom <input type="range" id="zoom" min="1" max="4" step="0.05"></label><div class="rang"><button id="annulerCadre">Annuler</button><button class="fort" id="validerCadre">Valider</button></div></div>
 <div class="rang"><button id="deconnecter" hidden><svg class="ico"><use href="#i-sortir"/></svg>Se déconnecter</button></div></div>
 <div class="bloc"><h3 style="margin-top:0">Décoration de profil</h3><div id="decos"></div></div>
-<div class="bloc"><h3 style="margin-top:0">Se connecter ou créer un compte</h3><div class="rang"><input id="pseudo" maxlength="16" placeholder="Pseudo" aria-label="Pseudo" autocomplete="off"><button id="connecter">Se connecter</button></div><div class="rang" id="liste"></div></div>
+<div class="bloc"><h3 style="margin-top:0">Se connecter ou créer un compte</h3><div class="rang"><input id="pseudo" maxlength="20" placeholder="Pseudo" aria-label="Pseudo" autocomplete="off"><button id="connecter">Se connecter</button></div><div class="rang" id="liste"></div></div>
 <details class="bloc"><summary>Code de sauvegarde</summary><p>Ce code permet de retrouver votre compte sur un autre appareil.</p><div class="rang"><input id="sauve" placeholder="Code de sauvegarde" aria-label="Code de sauvegarde" autocomplete="off"></div><div class="rang"><button id="exporter">Créer mon code</button><button id="importer">Restaurer</button></div></details>
 </section>
 
@@ -381,6 +381,10 @@ dialog .pile{display:grid;gap:8px;margin-top:14px}
 <p><b>Premier coup :</b> la première pièce de chaque joueur se pose contre son côté de départ, indiqué par les flèches de sa couleur.</p>
 <p><b>Pièces :</b> chacun en a 20. Si toutes sont posées sans vainqueur, la partie est nulle.</p>
 <div class="pile"><button class="fort" data-fermer>J’ai compris</button></div></dialog>
+
+<dialog id="motAdmin" aria-labelledby="titreMot"><h2 id="titreMot">Mot de passe</h2><p>Ce compte est protégé.</p>
+<input id="mot" type="password" aria-label="Mot de passe" autocomplete="current-password" style="width:100%"><p id="motEtat" role="status"></p>
+<div class="pile"><button class="fort" id="motOk">Se connecter</button><button data-fermer>Annuler</button></div></dialog>
 
 <dialog id="fin" aria-labelledby="banniere"><h2 id="banniere"></h2><p id="finCause"></p><p id="finElo"></p><p id="finGain"></p>
 <div class="pile"><button class="fort" data-rejouer><svg class="ico"><use href="#i-rejouer"/></svg>Rejouer</button><button data-revoir><svg class="ico"><use href="#i-loupe"/></svg>Revoir la partie</button><button data-accueil><svg class="ico"><use href="#i-maison"/></svg>Accueil</button><button data-fermer>Voir le plateau</button></div>
@@ -732,7 +736,7 @@ function pastille(){
   if(chatVisible())nonLus=0;
   $('nonLus').hidden=!nonLus;$('nonLus').textContent=nonLus;
 }
-const lireMsgs=l=>(Array.isArray(l)?l:[]).filter(m=>m&&NOMS[m.q]&&typeof m.t==='string').map(m=>({q:m.q,t:m.t.slice(0,200),n:typeof m.n==='string'?m.n.slice(0,16):''})).slice(-30);
+const lireMsgs=l=>(Array.isArray(l)?l:[]).filter(m=>m&&NOMS[m.q]&&typeof m.t==='string').map(m=>({q:m.q,t:m.t.slice(0,200),n:typeof m.n==='string'?m.n.slice(0,20):''})).slice(-30);
 async function envoyer(){
   const t=$('texte').value.trim().slice(0,200);
   if(!t||!pret)return;
@@ -877,7 +881,7 @@ const SKINS={
 const DECOS=Object.keys(SKINS).filter(id=>SKINS[id].but);
 /* avancement d'un profil vers un skin ou la décoration du même nom */
 const fait=(id,p)=>{const[k,v]=Object.entries(SKINS[id].but||{libre:0})[0],n=k==='libre'?0:k==='elo'?p.record:p[k];return{ok:n>=v,texte:k==='victoires'?Math.min(n,v)+' / '+v+' victoires':k==='elo'?v+' Elo (record : '+n+')':'Monde terminé : '+Math.max(0,Math.min(8,n-v+8))+' / 8'}};
-const debloque=(id,p)=>fait(id,p).ok;
+const debloque=(id,p)=>p.admin||fait(id,p).ok;
 const debloques=p=>Object.keys(SKINS).filter(id=>debloque(id,p));
 /* phrase annonçant ce qui vient d'être débloqué */
 const nouveautes=avant=>debloques(profil).filter(id=>!avant.includes(id)).map(id=>'Débloqué : skin '+SKINS[id].nom+' et sa décoration de profil'+' !').join(' ');
@@ -945,8 +949,8 @@ function dessinerSkins(){
 }
 /* choix possible, choix actuel, ou condition à remplir */
 function verrouiller(b,id,actuel){
-  const f=id?fait(id,profil):{ok:true};
-  b.disabled=!f.ok;b.setAttribute('aria-pressed',id===actuel);b.lastChild.textContent=f.ok?'':'🔒 '+f.texte;
+  const ok=!id||debloque(id,profil);
+  b.disabled=!ok;b.setAttribute('aria-pressed',id===actuel);b.lastChild.textContent=ok?'':'🔒 '+fait(id,profil).texte;
 }
 function dessinerDecos(){
   const z=$('decos');
@@ -964,8 +968,19 @@ let comptes={},nom='Invité',profil,joueurs={},refJoueurs=null;
 const nombre=(v,d)=>Number.isFinite(v)?Math.max(0,Math.min(4000,Math.round(v))):d;
 const entier=v=>Number.isFinite(v)?Math.max(0,Math.min(1e6,Math.floor(v))):0;
 /* victoires : parties gagnées contre l'ordi ou en ligne ; record : meilleur Elo atteint, toutes disciplines confondues */
-const neuf=(o={})=>{
-  const p={bots:nombre(o.bots,1000),ligne:nombre(o.ligne,1000),pb:nombre(o.pb,1000),etape:nombre(o.etape,0),reussis:nombre(o.reussis,0),serie:nombre(o.serie,0),victoires:entier(o.victoires),record:nombre(o.record,0),photo:photoOk(o.photo),cadre:cadreOk(o.cadre)};
+/* compte de test : tout est ouvert, sans changer la progression. Il demande un mot de passe, absent de ce fichier :
+   seule l'empreinte de la clé qui en est tirée y figure. L'appareil garde cette clé jusqu'à la déconnexion. */
+const ADMIN='Lorem_Ipsum_admin',SEL='291aac3586c91113552448fbc05b9ac7',EMPREINTE='600246cfae31b2a788a3699cb9caca0c58f7a9386bddf07a47c3b6ef83ec5658';
+let adminOuvert=!!lire('gymkhana-admin','');
+const enHexa=b=>[...new Uint8Array(b)].map(o=>o.toString(16).padStart(2,'0')).join(''),deHexa=h=>new Uint8Array((h.match(/../g)||[]).map(o=>parseInt(o,16)));
+const cleValable=async cle=>enHexa(await crypto.subtle.digest('SHA-256',deHexa(cle)))===EMPREINTE;
+async function cleDe(mot){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(mot),'PBKDF2',false,['deriveBits']);
+  return enHexa(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:deHexa(SEL),iterations:200000},base,256));
+}
+function fermerAdmin(){adminOuvert=false;try{localStorage.removeItem('gymkhana-admin')}catch(e){}}
+const neuf=(o={},n=nom)=>{
+  const p={admin:n===ADMIN&&adminOuvert,bots:nombre(o.bots,1000),ligne:nombre(o.ligne,1000),pb:nombre(o.pb,1000),etape:nombre(o.etape,0),reussis:nombre(o.reussis,0),serie:nombre(o.serie,0),victoires:entier(o.victoires),record:nombre(o.record,0),photo:photoOk(o.photo),cadre:cadreOk(o.cadre)};
   majRecord(p);
   p.skin=debloque(skinOk(o.skin),p)?skinOk(o.skin):'classique';
   p.deco=DECOS.includes(o.deco)&&debloque(o.deco,p)?o.deco:'';
@@ -992,7 +1007,7 @@ function cartes(){
     let q={nom:NOMS[j]},icone='profil';
     if(mode!=='local'&&j===couleur)q={nom:nom==='Invité'?'Vous':nom,elo:ia()?profil.bots:profil.ligne,photo:profil.photo,cadre:profil.cadre,deco:profil.deco};
     else if(ia()){q={nom:'Ordi '+NIVEAUX[niveau],elo:ELO_BOTS[niveau]};icone='robot'}
-    else if(enLigne()){const a=joueurs[j];q=a?{nom:String(a.nom).slice(0,16),elo:nombre(a.elo,1000),photo:photoOk(a.photo),cadre:a.cadre,deco:a.deco}:{nom:'Adversaire'}}
+    else if(enLigne()){const a=joueurs[j];q=a?{nom:String(a.nom).slice(0,20),elo:nombre(a.elo,1000),photo:photoOk(a.photo),cadre:a.cadre,deco:a.deco}:{nom:'Adversaire'}}
     image('av'+j,q.photo||'',q.cadre);decorer($('deco'+j),q.deco);
     $('ic'+j).setAttribute('href','#i-'+icone);
     $('nom'+j).textContent=q.nom;
@@ -1011,7 +1026,7 @@ function lister(){
   for(const n of Object.keys(comptes)){
     if(n==='Invité'||n===nom)continue;
     const b=document.createElement('button');b.textContent='Reprendre '+n;
-    b.onclick=()=>{ouvrir(n);dire('Connecté : '+n+'.')};
+    b.onclick=()=>{if(n===ADMIN){demanderMot();return}ouvrir(n);dire('Connecté : '+n+'.')};
     l.appendChild(b);
   }
 }
@@ -1037,7 +1052,7 @@ async function synchroniser(){
     const ref2=db.doc('data/users/'+await user.id()+'/gymkhana'),snap=await ref2.get();
     if(snap.exists){
       const d=snap.data();
-      for(const[n,p]of Object.entries(d.comptes||{}))if(n!=='__proto__')comptes[n]=neuf({...p,photo:p.photo||comptes[n]?.photo});
+      for(const[n,p]of Object.entries(d.comptes||{}))if(n!=='__proto__')comptes[n]=neuf({...p,photo:p.photo||comptes[n]?.photo},n);
       refPerso=ref2;
       ouvrir(typeof d.nom==='string'&&d.nom&&d.nom!=='__proto__'?d.nom:nom);
     }else{refPerso=ref2;garder()}
@@ -1050,10 +1065,15 @@ function garder(){
   fiche();
 }
 function ouvrir(n,donnees){
+  /* sans mot de passe, le compte de test ne s'ouvre pas ; le quitter le referme */
+  if(n===ADMIN&&!adminOuvert){n='Invité';donnees=undefined}
+  if(n!==ADMIN&&adminOuvert)fermerAdmin();
   pionVu=null;nom=n;profil=neuf(donnees||(Object.hasOwn(comptes,n)?comptes[n]:{}));elo=profil.pb;garder();habiller(document.documentElement,skin());
   if(charge)maj();
 }
 ouvrir(nom);appliquerQualite();
+/* une clé inventée dans le stockage est refusée */
+if(adminOuvert)cleValable(lire('gymkhana-admin','')).catch(()=>false).then(ok=>{if(!ok){fermerAdmin();if(nom===ADMIN)ouvrir('Invité')}});
 /* Elo mis à jour à la fin d'une partie contre un bot ou en ligne */
 function compter(){
   if(mode==='local'||coups.length<2)return;
@@ -1159,7 +1179,7 @@ function dalle(haut,cote){
 function dessinerCarte(){
   const pc=(v,t)=>(v/t*100).toFixed(3)+'%';
   $('chemin').innerHTML=MONDES.map((m,i)=>{
-    const c=CARTES[i],ferme=profil.etape<i*8,mir=i%2;
+    const c=CARTES[i],ferme=!profil.admin&&profil.etape<i*8,mir=i%2;
     /* dents en losange : le sol déborde sur le monde précédent */
     let bas='';for(let x=400;x>=0;x-=50)bas+='L'+x+' '+(i?(x/50)%2===0?HM+21:HM-21:HM+40);
     let h='<section class="monde" aria-label="'+m.nom.replace(/^\S+ /,'')+(ferme?', verrouillé':'')+'"><svg class="sol" viewBox="0 0 400 '+HM+'" aria-hidden="true"><defs><pattern id="sol'+i+'" width="100" height="84" patternUnits="userSpaceOnUse" patternTransform="translate(50 21)"><rect width="100" height="84" fill="'+c.sol[0]+'"/><path d="M50 0L100 42L50 84L0 42Z" fill="'+c.sol[1]+'"/></pattern></defs><path d="M0 -42H400V'+HM+bas+'Z" fill="url(#sol'+i+')"/></svg>'
@@ -1169,7 +1189,7 @@ function dessinerCarte(){
       const e=i*8+k,p=placeDalle(i,k),etatD=e<profil.etape?'faite':e===profil.etape?'ici':ferme?'ferme':'avenir';
       const[haut,cote]=etatD==='faite'?['#8cc65c','#3d6b2b']:etatD==='ferme'?['#a7a5a0','#5d5b58']:etatD==='ici'?['#ffe27a','#a0651c']:c.dalles[k%2];
       const signe=etatD==='faite'?'<svg class="ico"><use href="#i-coche"/></svg>':etatD==='ferme'?'<svg class="ico"><use href="#i-cadenas"/></svg>':e+1;
-      h+='<button data-e="'+e+'" class="dalle '+etatD+'" style="left:'+pc(p.x,400)+';top:'+pc(p.y,HM)+';z-index:'+(60-k)+'"'+(e>profil.etape?' disabled':'')+' aria-label="Étape '+(e+1)+', '+{faite:'réussie',ici:'actuelle',ferme:'verrouillée',avenir:'à venir'}[etatD]+'">'+dalle(haut,cote)+'<span>'+signe+'</span></button>';
+      h+='<button data-e="'+e+'" class="dalle '+etatD+'" style="left:'+pc(p.x,400)+';top:'+pc(p.y,HM)+';z-index:'+(60-k)+'"'+(e>profil.etape&&!profil.admin?' disabled':'')+' aria-label="Étape '+(e+1)+', '+{faite:'réussie',ici:'actuelle',ferme:'verrouillée',avenir:'à venir'}[etatD]+'">'+dalle(haut,cote)+'<span>'+signe+'</span></button>';
     }
     return h+'</section>';
   }).join('');
@@ -1216,7 +1236,7 @@ function repondre(x,y){
     profil.serie=juste?profil.serie+1:0;
     if(juste&&etape===profil.etape){
       if(++profil.reussis>=objectif(etape)){profil.reussis=0;profil.etape++;p.passe=p.avance=true}
-    }else if(juste&&etape<profil.etape)p.passe=true;
+    }else if(juste&&(etape<profil.etape||profil.admin))p.passe=true;
     profil.pb=elo;majRecord(profil);p.nouveau=nouveautes(acquis);
   }
   p.fini=true;p.juste=juste;p.gain=elo-avant;p.choix={x,y};
@@ -1264,7 +1284,7 @@ function afficherProbleme(){
 }
 function entetePb(){
   const p=probleme;
-  $('elo').textContent=monde.nom.replace(/^\S+ /,'')+' · étape '+(etape+1)+(p.avance?' · réussie':etape===profil.etape?' · '+profil.reussis+' / '+objectif(etape):' · réussie');
+  $('elo').textContent=monde.nom.replace(/^\S+ /,'')+' · étape '+(etape+1)+(p.avance?' · réussie':etape===profil.etape?' · '+profil.reussis+' / '+objectif(etape):etape<profil.etape?' · réussie':' · test');
   $('eloDetail').textContent='Elo '+elo+(p.fini&&p.coups&&!p.essai?' ('+(p.gain>=0?'+':'−')+Math.abs(p.gain)+')':'')+' · Série '+profil.serie;
 }
 function nouveauProbleme(){
@@ -1697,16 +1717,34 @@ $('qualites').onclick=e=>{
   appliquerQualite();fondPose=null;maj();mesurer();
 };
 $('pbRetour').onclick=()=>{aller('accueil');if(enCours())aller('partie')};
-$('connecter').onclick=()=>{const n=$('pseudo').value.trim().slice(0,16);if(n&&n!=='__proto__'){const transfert=reprise(n);if(transfert)delete comptes['Invité'];ouvrir(n,transfert);$('pseudo').value='';dire('Connecté : '+n+'.')}else if(!n)dire('Écrivez d’abord votre pseudo.')};
+$('connecter').onclick=()=>{const n=$('pseudo').value.trim().slice(0,20);if(n===ADMIN){if(adminOuvert)dire('Connecté : '+n+'.');else demanderMot();return}if(n&&n!=='__proto__'){const transfert=reprise(n);if(transfert)delete comptes['Invité'];ouvrir(n,transfert);$('pseudo').value='';dire('Connecté : '+n+'.')}else if(!n)dire('Écrivez d’abord votre pseudo.')};
 /* un nouveau pseudo pris depuis le compte Invité en garde les résultats */
 const reprise=n=>!Object.hasOwn(comptes,n)&&nom==='Invité'?profil:undefined;
 const dire=t=>{$('etatCompte').textContent=t};
+const REFUS='Ce compte demande un mot de passe : passez d’abord par « Se connecter ».';
+function demanderMot(){$('mot').value='';$('motEtat').textContent='';$('motAdmin').showModal()}
+$('motAdmin').onclose=()=>{$('mot').value=''};
+$('motOk').onclick=async()=>{
+  const mot=$('mot').value.trim();if(!mot||$('motOk').disabled)return;
+  $('motOk').disabled=true;$('motEtat').textContent='Vérification…';
+  let texte='Mot de passe incorrect.';
+  try{
+    const cle=await cleDe(mot);
+    if(await cleValable(cle)){
+      texte='';
+      if($('motAdmin').open){adminOuvert=true;ecrire('gymkhana-admin',cle);$('motAdmin').close();$('pseudo').value='';ouvrir(ADMIN);dire('Connecté : '+ADMIN+'.')}
+    }
+  }catch(e){texte='Vérification impossible : ouvrez le jeu depuis son adresse en ligne.'}
+  $('motOk').disabled=false;$('motEtat').textContent=texte;
+};
+$('mot').onkeydown=e=>{if(e.key==='Enter')$('motOk').click()};
 $('deconnecter').onclick=()=>{
   $('pseudo').value=$('sauve').value='';$('cadrage').hidden=true;
   ouvrir('Invité');dire('Vous êtes déconnecté.');
 };
 $('exporter').onclick=async()=>{
-  const voulu=$('pseudo').value.trim().slice(0,16);
+  const voulu=$('pseudo').value.trim().slice(0,20);
+  if(voulu===ADMIN&&!adminOuvert){dire(REFUS);return}
   if(voulu&&voulu!==nom&&voulu!=='__proto__')ouvrir(voulu,reprise(voulu));
   if(nom==='Invité'){dire('Écrivez d’abord votre pseudo dans la case « Pseudo », puis touchez de nouveau « Créer mon code ».');return}
   const code=btoa(encodeURIComponent(JSON.stringify({nom,...profil,photo:''})));
@@ -1720,8 +1758,9 @@ $('importer').onclick=()=>{
   let d;
   try{d=JSON.parse(decodeURIComponent(atob(texte)))}catch(e){dire('Code incomplet ou erroné : recopiez-le en entier.');return}
   if(!d||typeof d.nom!=='string'||!d.nom||d.nom==='__proto__'){dire('Ce n’est pas un code Gymkhana.');return}
-  const voulu=$('pseudo').value.trim().slice(0,16);
-  const n=d.nom==='Invité'&&voulu&&voulu!=='__proto__'?voulu:d.nom.slice(0,16),ancien=Object.hasOwn(comptes,n)?comptes[n]:{};
+  const voulu=$('pseudo').value.trim().slice(0,20);
+  const n=d.nom==='Invité'&&voulu&&voulu!=='__proto__'?voulu:d.nom.slice(0,20),ancien=Object.hasOwn(comptes,n)?comptes[n]:{};
+  if(n===ADMIN&&!adminOuvert){dire(REFUS);return}
   ouvrir(n,{...d,photo:ancien.photo,cadre:ancien.cadre});
   dire('Compte « '+n+' » restauré : bots '+profil.bots+', en ligne '+profil.ligne+', problèmes '+profil.pb+'.');
 };
